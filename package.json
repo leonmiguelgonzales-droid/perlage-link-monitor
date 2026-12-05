@@ -1,0 +1,11 @@
+{
+  "name": "perlage-link-monitor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node monitor.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.58.0"
+  }
+}
