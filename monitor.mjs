@@ -171,7 +171,25 @@ for (const result of results) {
   const previous = String(result.previousStatus || '').trim();
   const current = result.status;
   const disabled = ['no','off','false','disabled'].includes(String(result.notifications).toLowerCase().trim());
-  if (disabled || !['Working','Error'].includes(current) || previous === current) continue;
+  if (disabled) continue;
+  // Show Instagram browser challenges with a screenshot on every check.
+  // A blocked check does NOT mean the Instagram account is unavailable.
+  const isInstagram = /^https?:\/\/(?:www\.)?instagram\.com\//i.test(result.url);
+  const instagramBlocked = isInstagram && current === 'Blocked';
+  if (instagramBlocked) {
+    const message = [
+      '🟠 INSTAGRAM CHECK BLOCKED', '',
+      'Name: ' + result.name,
+      'URL: ' + result.url,
+      'Status: Blocked (profile availability unknown)',
+      'Details: ' + result.details,
+      'HTTP: ' + (result.code ?? 'Unknown'),
+      'Checked: ' + new Date(result.checkedAt).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }) + ' PHT'
+    ].join('\n');
+    await sendTelegram(message, result.screenshot);
+    continue;
+  }
+  if (!['Working','Error'].includes(current) || previous === current) continue;
   // The first run is diagnostic, but alert for confirmed errors to catch pre-existing dead links.
   if (current === 'Working' && (!previous || previous === 'Pending')) continue;
   const header = current === 'Error' ? '🔴 LINK ERROR' : '🟢 LINK RECOVERED';
